@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card mb-4">
+    <div class="card-body">
+        <h2>{{ group.name }}</h2>
+        <p><strong>Subject:</strong> {{ group.subject }}</p>
+        <p>{{ group.description }}</p>
+        <p><strong>Members:</strong> {% for member in members %}{{ member.user.username }}, {% endfor %}</p>
+        {% if not is_member %}
+        <a href="{% url 'join_group' group.id %}" class="btn btn-facebook">Join Group</a>
+        {% endif %}
+    </div>
+</div>
+{% if is_member %}
+<div class="card mb-4">
+    <div class="card-body">
+        <h5>Create a Post</h5>
+        <form method="post" action="{% url 'create_post' group.id %}">
+            {% csrf_token %}
+            <textarea name="content" class="form-control mb-2" placeholder="What's on your mind?" required></textarea>
+            <button type="submit" class="btn btn-facebook">Post</button>
+        </form>
+    </div>
+</div>
+{% endif %}
+{% for post in posts %}
+<div class="card post-card fade-in">
+    <div class="card-body">
+        <h6>{{ post.author.username }}</h6>
+        <p>{{ post.content }}</p>
+        <small class="text-muted">{{ post.created_at }}</small>
+        <br>
+
+        <span id="likes-{{ post.id }}">{{ post.likes.count }}</span> likes
+        <form method="post" action="{% url 'add_comment' post.id %}" class="mt-2">
+            {% csrf_token %}
+            <input type="text" name="content" class="form-control" placeholder="Add a comment..." required>
+            <button type="submit" class="btn btn-sm btn-outline-primary mt-1">Comment</button>
+        </form>
+        {% for comment in post.comment_set.all %}
+        <div class="comment">
+            <strong>{{ comment.author.username }}:</strong> {{ comment.content }}
+            <small class="text-muted">{{ comment.created_at }}</small>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endfor %}
+{% endblock %}

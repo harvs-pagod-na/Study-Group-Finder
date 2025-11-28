@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <h1 class="card-title">Profile</h1>
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="bio" class="form-label">Bio</label>
+                        <textarea name="bio" class="form-control" id="bio">{{ profile.bio }}</textarea>
+                    </div>
+                    <button type="submit" class="btn btn-custom">Update</button>
+                </form>
+                <h3 class="mt-4">Joined Groups</h3>
+                <ul class="list-group">
+                    {% for group in profile.joined_groups.all %}
+                    <li class="list-group-item">{{ group.name }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
